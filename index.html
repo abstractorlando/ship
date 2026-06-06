@@ -96,6 +96,22 @@
   #done .who{color:var(--pink);font-weight:600;}
   footer{text-align:center;margin-top:30px;font-size:12px;color:#b9b0a5;letter-spacing:.03em;}
   footer strong{color:var(--muted);font-weight:600;}
+  /* ---- Terms ---- */
+  .sec-num.k{background:var(--ink);}
+  .terms-box{background:var(--cream);border:1.5px solid var(--line);border-radius:14px;padding:16px 17px;margin-bottom:18px;}
+  .terms-box ul{margin:0;padding-left:19px;}
+  .terms-box li{font-size:13px;line-height:1.55;color:#4a443e;margin-bottom:11px;}
+  .terms-box li:last-child{margin-bottom:0;}
+  .terms-box a{color:var(--pink);font-weight:700;text-decoration:none;white-space:nowrap;}
+  .agree{display:flex;gap:12px;align-items:flex-start;cursor:pointer;padding:2px;}
+  .agree input{position:absolute;opacity:0;width:0;height:0;}
+  .agree .cbox{flex:0 0 auto;width:25px;height:25px;border:2px solid var(--line);border-radius:7px;background:#fff;display:grid;place-items:center;transition:.15s;margin-top:1px;}
+  .agree .cbox svg{opacity:0;transform:scale(.5);transition:.15s;}
+  .agree input:checked + .cbox{background:var(--pink);border-color:var(--pink);}
+  .agree input:checked + .cbox svg{opacity:1;transform:scale(1);}
+  .agree input:focus-visible + .cbox{box-shadow:0 0 0 4px rgba(255,29,142,.18);}
+  .agree .txt{font-size:13.5px;line-height:1.45;font-weight:600;}
+  .terms-err{color:#d12;font-size:12.5px;margin-top:11px;display:none;}
 </style>
 </head>
 <body>
@@ -191,6 +207,24 @@
 
       <div class="field" style="margin-top:16px;"><label>Anything we should know? <span class="opt">(optional)</span></label>
         <textarea name="notes" placeholder="Gate code, leave with neighbor, gift note, etc."></textarea></div>
+    </div>
+
+    <!-- 4 · Terms -->
+    <div class="card" id="termsCard">
+      <div class="sec-head"><div class="sec-num k">4</div><div class="sec-title">Shipping terms</div></div>
+      <div class="terms-box"><ul>
+        <li>Allow up to (15) business days for the artwork to be delivered. If you do not receive your artwork within that time frame, please text us at <a href="tel:+16893488239">(689)-348-8239</a> for assistance.</li>
+        <li>The address provided is correct and the delivery instructions are clear and precise.</li>
+        <li>If your package is returned to us due to an incorrect or incomplete address, you must pay all delivery costs to re-deliver your order to a corrected address.</li>
+        <li>If your artwork arrived damaged, please text pictures of the damages to <a href="tel:+16893488239">(689)-348-8239</a> &amp; we will issue a replacement. Abstract Orlando will accept claims 7 days after package has been delivered. Refunds can not be issued.</li>
+        <li>Abstract Orlando is not liable for lost or stolen orders.</li>
+      </ul></div>
+      <label class="agree">
+        <input type="checkbox" id="termsCheck">
+        <span class="cbox"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+        <span class="txt">I Have Read Carefully &amp; Agree To Abstract Orlando's Shipping Terms &amp; Conditions.</span>
+      </label>
+      <div class="terms-err" id="termsErr">Please check the box to agree to the shipping terms.</div>
     </div>
 
     <button type="submit" class="btn" id="submitBtn">Send my shipping details →</button>
@@ -355,6 +389,9 @@
     form.street.closest('.field').scrollIntoView({behavior:'smooth',block:'center'});
   });
   manualToggle.addEventListener('click', ()=>{ manualBlock.hidden = false; manualToggle.hidden = true; });
+  document.getElementById('termsCheck').addEventListener('change', (e)=>{
+    if(e.target.checked) document.getElementById('termsErr').style.display='none';
+  });
 
   // boot
   if (MAPS_KEY && MAPS_KEY.indexOf("PASTE_") === -1) initPlaces(); else enableManualMode();
@@ -378,6 +415,13 @@
     });
     if(firstBad){ firstBad.closest('.field').scrollIntoView({behavior:'smooth',block:'center'}); return; }
 
+    const terms = document.getElementById('termsCheck');
+    if(!terms.checked){
+      document.getElementById('termsErr').style.display='block';
+      document.getElementById('termsCard').scrollIntoView({behavior:'smooth',block:'center'});
+      return;
+    }
+
     const n = parseInt(pieceCountEl.value,10);
     const lines=[];
     for(let i=1;i<=n;i++){ lines.push(`${i}) ${form['owner'+i].value.trim()} — ${form['type'+i].value.trim()}: ${form['desc'+i].value.trim()}`); }
@@ -396,6 +440,7 @@
     fd.append('state',form.state.value.trim().toUpperCase());
     fd.append('zip',form.zip.value.trim());
     fd.append('notes',form.notes.value.trim());
+    fd.append('termsAgreed','Yes');
 
     btn.disabled=true; btn.textContent='Sending…';
     try{
