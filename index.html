@@ -112,6 +112,9 @@
   .agree input:focus-visible + .cbox{box-shadow:0 0 0 4px rgba(255,29,142,.18);}
   .agree .txt{font-size:13.5px;line-height:1.45;font-weight:600;}
   .terms-err{color:#d12;font-size:12.5px;margin-top:11px;display:none;}
+  .shipnote{font-size:12.5px;color:#5a5048;background:rgba(91,63,166,.06);border:1px solid rgba(91,63,166,.2);border-radius:11px;padding:11px 13px;margin-bottom:18px;line-height:1.45;}
+  .ship-err{background:#fff5f5;border:1.5px solid #f1c4c4;color:#b3261e;border-radius:13px;padding:13px 15px;font-size:13.5px;line-height:1.5;margin-top:14px;font-weight:500;}
+  .ship-err a{color:#b3261e;font-weight:700;white-space:nowrap;}
 </style>
 </head>
 <body>
@@ -160,6 +163,8 @@
     <div class="card">
       <div class="sec-head"><div class="sec-num u">3</div><div class="sec-title">Where should it go?</div></div>
 
+      <div class="shipnote">We currently ship within the <strong>contiguous U.S. only</strong> — we're unable to ship to Alaska, Hawaii, Puerto Rico, or outside the country.</div>
+
       <div class="field"><label>Name on the package <span class="req">*</span></label>
         <input name="shipName" placeholder="Who's receiving it?" required>
         <div class="err">Please add a name.</div></div>
@@ -204,6 +209,7 @@
 
       <!-- Toggle to manual (shown only when autocomplete is active) -->
       <button type="button" class="link-btn" id="manualToggle" hidden>Can't find your address? Enter it manually</button>
+      <div class="ship-err" id="shipErr" hidden></div>
 
       <div class="field" style="margin-top:16px;"><label>Anything we should know? <span class="opt">(optional)</span></label>
         <textarea name="notes" placeholder="Gate code, leave with neighbor, gift note, etc."></textarea></div>
@@ -228,7 +234,7 @@
     </div>
 
     <button type="submit" class="btn" id="submitBtn">Send my shipping details →</button>
-    <p class="fineprint">Free U.S. shipping on Abstract Orlando artwork. We'll email you a tracking number once your piece is on its way.</p>
+    <p class="fineprint">Free shipping within the contiguous U.S. We'll email you a tracking number once your piece is on its way.</p>
   </form>
 
   <div id="done">
@@ -259,6 +265,13 @@
      ============================================================ -->
 <script>
   const SHEET_ENDPOINT = "https://script.google.com/macros/s/AKfycbxKYShI6ablT1Q2TgSXRm6pG6WwBreqeNzrYUE3nNRhYgDCtXxcDxJ63LruMDZGl5N1/exec";
+
+  /* ---------- Shipping region (contiguous U.S. only) ---------- */
+  const CONTIGUOUS = ["AL","AZ","AR","CA","CO","CT","DE","FL","GA","ID","IL","IN","IA","KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY","DC"];
+  const NONCONTIG = {AK:"Alaska",HI:"Hawaii",PR:"Puerto Rico",GU:"Guam",VI:"the U.S. Virgin Islands",AS:"American Samoa",MP:"the Northern Mariana Islands"};
+  const isContig = st => !!st && CONTIGUOUS.includes(st.trim().toUpperCase());
+  function showShipErr(msg){ const el=document.getElementById('shipErr'); el.innerHTML=msg; el.hidden=false; }
+  function hideShipErr(){ const el=document.getElementById('shipErr'); el.hidden=true; el.innerHTML=''; }
 
   /* ---------- Pieces (dynamic) ---------- */
   const pieceCountEl = document.getElementById('pieceCount');
@@ -331,6 +344,16 @@
       const state = pick(comps,'administrative_area_level_1', true);
       const zip   = pick(comps,'postal_code');
 
+      if(state && !isContig(state)){
+        const nm = NONCONTIG[state.toUpperCase()] || "that location";
+        showShipErr(`We're so sorry — we currently ship within the <strong>contiguous U.S. only</strong>, so we can't ship to ${nm}. Please use a contiguous-U.S. address, or text us at <a href="tel:+16893488239">(689)-348-8239</a> about pickup.`);
+        setField('street','');setField('city','');setField('state','');setField('zip','');
+        acConfirm.hidden = true; acInput.value=''; acInput.placeholder='Start typing your address…';
+        token = new SessionToken();
+        return;
+      }
+      hideShipErr();
+
       setField('street', street); setField('city', city);
       setField('state', state);   setField('zip', zip);
 
@@ -363,6 +386,7 @@
     acInput.addEventListener('input', ()=>{
       const q = acInput.value.trim();
       acInput.placeholder = 'Start typing your address…';
+      hideShipErr();
       clearTimeout(debounce);
       if(q.length < 3){ acList.classList.remove('show'); return; }
       debounce = setTimeout(async ()=>{
@@ -414,6 +438,15 @@
       if(bad && !firstBad) firstBad = inp;
     });
     if(firstBad){ firstBad.closest('.field').scrollIntoView({behavior:'smooth',block:'center'}); return; }
+
+    const stVal = form.state.value.trim().toUpperCase();
+    if(stVal && !isContig(stVal)){
+      manualBlock.hidden = false;
+      const nm = NONCONTIG[stVal] || "that location";
+      showShipErr(`We currently ship within the <strong>contiguous U.S. only</strong> — we can't ship to ${nm}. Please use a contiguous-U.S. address, or text us at <a href="tel:+16893488239">(689)-348-8239</a> about pickup.`);
+      document.getElementById('shipErr').scrollIntoView({behavior:'smooth',block:'center'});
+      return;
+    }
 
     const terms = document.getElementById('termsCheck');
     if(!terms.checked){
