@@ -96,6 +96,12 @@
   .err{color:#d12;font-size:12.5px;margin-top:6px;display:none;}
   .field.invalid input,.field.invalid select{border-color:#e44;background:#fff5f5;}
   .field.invalid .err{display:block;}
+  .subhead{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--purple);margin:24px 0 16px;padding-top:20px;border-top:1px solid var(--line);}
+  .same-row{display:flex;align-items:center;gap:8px;margin:0 0 10px;}
+  .same-row input{width:17px;height:17px;accent-color:var(--pink);cursor:pointer;margin:0;}
+  .same-row label{font-size:13px;color:var(--muted);font-weight:600;cursor:pointer;margin:0;}
+  .field.locked input{background:#f3efe9;color:var(--muted);cursor:not-allowed;}
+  .field.addr-bad input,.field.addr-bad select{border-color:#e44;background:#fff5f5;}
   #done{display:none;text-align:center;padding:30px 8px 10px;animation:pop .4s ease;}
   #done .check{width:84px;height:84px;border-radius:50%;margin:0 auto 22px;background:var(--teal);display:grid;place-items:center;box-shadow:0 0 0 12px rgba(0,169,181,.14);}
   #done h2{font-family:'Fraunces',serif;font-weight:800;font-size:30px;margin:0 0 12px;letter-spacing:-.01em;}
@@ -130,15 +136,29 @@
     <span class="badge"><span class="dot"></span>Studio to your door</span>
     <div class="kicker">Abstract Orlando</div>
     <h1>Ship your <em>masterpiece</em> home</h1>
-    <p class="sub">Loved what you poured? Tell us where to send it and we'll handle the rest — packed with care and sent straight to your door.</p>
+    <p class="sub">Here's all we need: a photo of every piece heading to this address, plus where to send it. Double-check your details so your art arrives safe and sound — we'll handle the rest with care. 💕</p>
   </header>
 
   <form id="form" novalidate>
 
-    <!-- 1 · You -->
+    <!-- 1 · Pieces -->
     <div class="card">
-      <div class="sec-head"><div class="sec-num p">1</div><div class="sec-title">A little about you</div></div>
-      <div class="field"><label>Your name <span class="req">*</span></label>
+      <div class="sec-head"><div class="sec-num t">1</div><div class="sec-title">Your pieces</div></div>
+      <div class="field"><label>How many pieces are shipping to this address? <span class="req">*</span></label>
+        <select name="pieceCount" id="pieceCount" required>
+          <option value="">Select…</option>
+          <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
+          <option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option>
+        </select>
+        <div class="err">Let us know how many.</div></div>
+      <div id="pieces"><div class="piece-empty">Choose a number above and we'll ask about each one.</div></div>
+    </div>
+
+    <!-- 2 · Your details + where it ships -->
+    <div class="card">
+      <div class="sec-head"><div class="sec-num p">2</div><div class="sec-title">Your details</div></div>
+
+      <div class="field"><label>Your full name <span class="req">*</span></label>
         <input name="guestName" placeholder="First & last name" required>
         <div class="err">Please add your name.</div></div>
       <div class="field"><label>Email <span class="req">*</span></label>
@@ -149,30 +169,14 @@
         <div class="err">Please add a phone number.</div></div>
       <div class="field"><label>Date of your experience <span class="req">*</span></label>
         <input name="experienceDate" type="date" required>
-        <div class="err">Please pick the date you visited.</div>
-        <div class="sec-note" style="margin:8px 0 0;">This helps our team find your pieces in the studio.</div></div>
-    </div>
+        <div class="err">Please pick the date you visited.</div></div>
 
-    <!-- 2 · Pieces -->
-    <div class="card">
-      <div class="sec-head"><div class="sec-num t">2</div><div class="sec-title">Your pieces</div></div>
-      <div class="field"><label>How many pieces are we shipping? <span class="req">*</span></label>
-        <select name="pieceCount" id="pieceCount" required>
-          <option value="">Select…</option>
-          <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
-          <option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option>
-        </select>
-        <div class="err">Let us know how many.</div></div>
-      <div id="pieces"><div class="piece-empty">Choose a number above and we'll ask about each piece.</div></div>
-    </div>
+      <div class="subhead">Where it ships</div>
 
-    <!-- 3 · Ship to -->
-    <div class="card">
-      <div class="sec-head"><div class="sec-num u">3</div><div class="sec-title">Where should it go?</div></div>
-
-      <div class="shipnote">We currently ship within the <strong>contiguous U.S. only</strong> — we're unable to ship to Alaska, Hawaii, Puerto Rico, or outside the country.</div>
+      <div class="shipnote">We ship to <strong>residential addresses in the contiguous U.S. only</strong> — no P.O. boxes, no APO/FPO military addresses, and not to Alaska, Hawaii, Puerto Rico, or internationally. Fragile artwork too easily gets lost otherwise.</div>
 
       <div class="field"><label>Name on the package <span class="req">*</span></label>
+        <div class="same-row"><input type="checkbox" id="sameAsMe"><label for="sameAsMe">Same as me</label></div>
         <input name="shipName" placeholder="Who's receiving it?" required>
         <div class="err">Please add a name.</div></div>
 
@@ -195,7 +199,8 @@
       </div>
 
       <!-- Apt / Suite (always manual) -->
-      <div class="field"><label>Apt / Suite / Unit <span class="opt">(optional)</span></label>
+      <div class="field"><label>Apt / Suite / Unit number</label>
+        <div class="sec-note" style="margin:0 0 9px;">Live in an <strong>apartment, condo, or building with units</strong>? Add your number here — packages get lost without it.</div>
         <input name="street2" placeholder="Apt 4B"></div>
 
       <!-- Manual address block (fallback / editable) -->
@@ -208,7 +213,7 @@
           <div class="err">Please add the city.</div></div>
         <div class="field"><div class="row-state-zip">
           <div><label>State <span class="req">*</span></label>
-            <input name="state" placeholder="FL" maxlength="2" style="text-transform:uppercase" required></div>
+            <select name="state" id="stateSelect" required><option value="">Select state…</option></select></div>
           <div><label>ZIP <span class="req">*</span></label>
             <input name="zip" type="tel" inputmode="numeric" placeholder="32821" maxlength="10" required></div>
         </div><div class="err">Please complete state &amp; ZIP.</div></div>
@@ -222,20 +227,22 @@
         <textarea name="notes" placeholder="Gate code, leave with neighbor, gift note, etc."></textarea></div>
     </div>
 
-    <!-- 4 · Terms -->
+    <!-- 3 · Terms -->
     <div class="card" id="termsCard">
-      <div class="sec-head"><div class="sec-num k">4</div><div class="sec-title">Shipping terms</div></div>
-      <div class="terms-box"><ul>
-        <li>Allow up to (15) business days for the artwork to be delivered. If you do not receive your artwork within that time frame, please text us at <a href="tel:+16893488239">(689)-348-8239</a> for assistance.</li>
-        <li>The address provided is correct and the delivery instructions are clear and precise.</li>
-        <li>If your package is returned to us due to an incorrect or incomplete address, you must pay all delivery costs to re-deliver your order to a corrected address.</li>
-        <li>If your artwork arrived damaged, please text pictures of the damages to <a href="tel:+16893488239">(689)-348-8239</a> &amp; we will issue a replacement. Abstract Orlando will accept claims 7 days after package has been delivered. Refunds can not be issued.</li>
-        <li>Abstract Orlando is not liable for lost or stolen orders.</li>
+      <div class="sec-head"><div class="sec-num u">3</div><div class="sec-title">Shipping terms</div></div>
+      <div class="terms-box">
+        <p style="font-size:13px;line-height:1.55;color:#4a443e;margin:0 0 13px;font-weight:600;">By submitting, you confirm your information is accurate and complete. We ship exactly what you provide and do not verify or modify addresses.</p>
+        <ul>
+        <li>Allow up to 15 business days for delivery. If you haven't received it, text us at <a href="tel:+16893488239">(689)-348-8239</a>.</li>
+        <li>You're responsible for providing the correct address and delivery instructions.</li>
+        <li>Reshipping costs apply if a package is returned due to an incorrect address.</li>
+        <li>For damaged artwork, text photos to <a href="tel:+16893488239">(689)-348-8239</a> within 7 days of delivery. We'll issue a replacement, but refunds cannot be provided.</li>
+        <li>We are not responsible for lost, stolen, or misdelivered packages due to carrier errors.</li>
       </ul></div>
       <label class="agree">
         <input type="checkbox" id="termsCheck">
         <span class="cbox"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
-        <span class="txt">I Have Read Carefully &amp; Agree To Abstract Orlando's Shipping Terms &amp; Conditions.</span>
+        <span class="txt">I have read carefully &amp; agree to Abstract Orlando's shipping terms &amp; conditions.</span>
       </label>
       <div class="terms-err" id="termsErr">Please check the box to agree to the shipping terms.</div>
     </div>
@@ -278,6 +285,23 @@
   const NONCONTIG = {AK:"Alaska",HI:"Hawaii",PR:"Puerto Rico",GU:"Guam",VI:"the U.S. Virgin Islands",AS:"American Samoa",MP:"the Northern Mariana Islands"};
   const isContig = st => !!st && CONTIGUOUS.includes(st.trim().toUpperCase());
   function showShipErr(msg){ const el=document.getElementById('shipErr'); el.innerHTML=msg; el.hidden=false; }
+
+  // Fill the manual State dropdown with ONLY the contiguous 48 + DC — so a
+  // non-contiguous state can't even be selected when typing an address by hand.
+  const STATE_NAMES = {AL:"Alabama",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",DC:"District of Columbia",FL:"Florida",GA:"Georgia",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming"};
+  (function fillStates(){
+    const sel = document.getElementById('stateSelect'); if(!sel) return;
+    const entries = CONTIGUOUS.map(c => [c, STATE_NAMES[c] || c]).sort((a,b)=>a[1].localeCompare(b[1]));
+    sel.insertAdjacentHTML('beforeend', entries.map(([c,n])=>`<option value="${c}">${n}</option>`).join(''));
+  })();
+
+  // Residential-only: block P.O. boxes and APO/FPO/DPO military addresses.
+  const RE_POBOX = /\b(?:p[\s.]*o[\s.]*box\b|post\s+office\s+box\b|pob\b|box\s*#?\s*\d)/i;
+  const isPoBox = s => RE_POBOX.test(s || '');
+  const isMilitary = (city, state) => ['AA','AE','AP'].includes((state||'').trim().toUpperCase())
+                                       || /\b(?:APO|FPO|DPO)\b/.test((city||'').trim().toUpperCase());
+  const MSG_POBOX = `We're unable to ship to <strong>P.O. boxes</strong> — fragile artwork too easily gets lost in box systems. Please enter a <strong>residential street address</strong>, or text us at <a href="tel:+16893488239">(689)-348-8239</a> about pickup.`;
+  const MSG_MILITARY = `We're unable to ship to <strong>APO/FPO/DPO military addresses</strong> — fragile artwork too easily gets lost in transit there. Please enter a <strong>residential street address</strong>, or text us at <a href="tel:+16893488239">(689)-348-8239</a> about pickup.`;
   function hideShipErr(){ const el=document.getElementById('shipErr'); el.hidden=true; el.innerHTML=''; }
 
   /* ---------- Pieces (dynamic) ---------- */
@@ -312,6 +336,7 @@
       prev.innerHTML = '<div class="ok">Processing photo…</div>';
       compressImage(f, dataUrl => {
         photos[i] = dataUrl.split(',')[1];
+        document.getElementById('photoField'+i)?.classList.remove('invalid');
         prev.innerHTML = '<img src="'+dataUrl+'" alt="piece photo"><div class="ok">✓ Photo added — tap the button to change it</div>';
       });
     });
@@ -327,20 +352,17 @@
       div.innerHTML = `
         <span class="piece-tag">Piece ${i}</span>
         <div class="field"><label>Whose piece is it? <span class="req">*</span></label>
-          <input name="owner${i}" placeholder="Artist's name" required></div>
-        <div class="field"><label>What is it? <span class="req">*</span></label>
-          <select name="type${i}" required><option value="">Select…</option>
-            <option>Canvas</option><option>Table décor</option><option>Sculpture</option><option>Other</option></select></div>
-        <div class="field"><label>Describe it so we can find it <span class="req">*</span></label>
-          <input name="desc${i}" placeholder="e.g. 16x12, teal &amp; gold swirl" required></div>
-        <div class="field" style="margin-bottom:0;">
-          <label>Photo of this piece <span class="opt">(optional — but it really helps us!)</span></label>
+          <input name="owner${i}" placeholder="Artist's name" required>
+          <div class="err">Please add whose piece this is.</div></div>
+        <div class="field photo-field" id="photoField${i}" style="margin-bottom:0;">
+          <label>Photo of this piece <span class="req">*</span></label>
           <label class="photo-btn" for="photo${i}">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
             <span>Take or upload a photo</span>
           </label>
           <input type="file" id="photo${i}" accept="image/*" capture="environment" hidden>
           <div class="photo-preview" id="prev${i}"></div>
+          <div class="err">Please add a photo so our team can find it.</div>
         </div>`;
       piecesWrap.appendChild(div);
       wirePhoto(i);
@@ -396,6 +418,20 @@
       const state = pick(comps,'administrative_area_level_1', true);
       const zip   = pick(comps,'postal_code');
 
+      if(isPoBox(street) || isPoBox(city)){
+        showShipErr(MSG_POBOX);
+        setField('street','');setField('city','');setField('state','');setField('zip','');
+        acConfirm.hidden = true; acInput.value=''; acInput.placeholder='Start typing your address…';
+        token = new SessionToken();
+        return;
+      }
+      if(isMilitary(city, state)){
+        showShipErr(MSG_MILITARY);
+        setField('street','');setField('city','');setField('state','');setField('zip','');
+        acConfirm.hidden = true; acInput.value=''; acInput.placeholder='Start typing your address…';
+        token = new SessionToken();
+        return;
+      }
       if(state && !isContig(state)){
         const nm = NONCONTIG[state.toUpperCase()] || "that location";
         showShipErr(`We're so sorry — we currently ship within the <strong>contiguous U.S. only</strong>, so we can't ship to ${nm}. Please use a contiguous-U.S. address, or text us at <a href="tel:+16893488239">(689)-348-8239</a> about pickup.`);
@@ -472,6 +508,33 @@
   // boot
   if (MAPS_KEY && MAPS_KEY.indexOf("PASTE_") === -1) initPlaces(); else enableManualMode();
 
+  /* ---------- "Same as me" name toggle ---------- */
+  const sameChk = document.getElementById('sameAsMe');
+  const guestNameEl = form.guestName, shipNameEl = form.shipName;
+  function syncSame(){ if (sameChk.checked) shipNameEl.value = guestNameEl.value.trim(); }
+  sameChk.addEventListener('change', () => {
+    const f = shipNameEl.closest('.field');
+    shipNameEl.readOnly = sameChk.checked;
+    f.classList.toggle('locked', sameChk.checked);
+    f.classList.remove('invalid');
+    if (sameChk.checked) syncSame(); else shipNameEl.focus();
+  });
+  guestNameEl.addEventListener('input', syncSame);
+
+  /* ---------- Live residential prompt on the manual street field ---------- */
+  form.street.addEventListener('blur', ()=>{
+    if(isPoBox(form.street.value)){
+      showShipErr(MSG_POBOX);
+      form.street.closest('.field')?.classList.add('addr-bad');
+    }
+  });
+  form.street.addEventListener('input', ()=>{
+    if(!isPoBox(form.street.value)){
+      form.street.closest('.field')?.classList.remove('addr-bad');
+      hideShipErr();
+    }
+  });
+
   /* ---------- Submit ---------- */
   const btn = document.getElementById('submitBtn');
   function markInvalid(input,bad){ input.closest('.field')?.classList.toggle('invalid', bad); }
@@ -481,21 +544,41 @@
     // make sure address errors are visible
     if(['street','city','state','zip'].some(n=>!form[n].value.trim())) manualBlock.hidden = false;
 
-    let firstBad = null;
+    const nSel = parseInt(pieceCountEl.value || '0', 10);
+    let bads = [];
     form.querySelectorAll('[required]').forEach(inp=>{
       const empty = !inp.value.trim();
       const badEmail = inp.type==='email' && inp.value && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(inp.value);
       const bad = empty || badEmail;
       markInvalid(inp,bad);
-      if(bad && !firstBad) firstBad = inp;
+      if(bad) bads.push(inp);
     });
-    if(firstBad){ firstBad.closest('.field').scrollIntoView({behavior:'smooth',block:'center'}); return; }
+    // Every piece must have a photo
+    for(let i=1;i<=nSel;i++){
+      const pf = document.getElementById('photoField'+i);
+      if(pf){ const miss = !photos[i]; pf.classList.toggle('invalid', miss); if(miss) bads.push(pf); }
+    }
+    if(bads.length){
+      let first = bads[0];
+      bads.forEach(el=>{ if(el!==first && (first.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING)) first = el; });
+      (first.closest('.field')||first).scrollIntoView({behavior:'smooth',block:'center'});
+      return;
+    }
 
     const stVal = form.state.value.trim().toUpperCase();
     if(stVal && !isContig(stVal)){
       manualBlock.hidden = false;
       const nm = NONCONTIG[stVal] || "that location";
       showShipErr(`We currently ship within the <strong>contiguous U.S. only</strong> — we can't ship to ${nm}. Please use a contiguous-U.S. address, or text us at <a href="tel:+16893488239">(689)-348-8239</a> about pickup.`);
+      document.getElementById('shipErr').scrollIntoView({behavior:'smooth',block:'center'});
+      return;
+    }
+
+    const stStreet = form.street.value, stCity = form.city.value;
+    if(isPoBox(stStreet) || isPoBox(stCity) || isMilitary(stCity, stVal)){
+      manualBlock.hidden = false;
+      showShipErr((isPoBox(stStreet) || isPoBox(stCity)) ? MSG_POBOX : MSG_MILITARY);
+      form.street.closest('.field')?.classList.add('addr-bad');
       document.getElementById('shipErr').scrollIntoView({behavior:'smooth',block:'center'});
       return;
     }
@@ -509,7 +592,7 @@
 
     const n = parseInt(pieceCountEl.value,10);
     const lines=[];
-    for(let i=1;i<=n;i++){ lines.push(`${i}) ${form['owner'+i].value.trim()} — ${form['type'+i].value.trim()}: ${form['desc'+i].value.trim()}`); }
+    for(let i=1;i<=n;i++){ lines.push(`${i}) ${form['owner'+i].value.trim()}`); }
 
     const fd = new FormData();
     fd.append('guestName',form.guestName.value.trim());
@@ -532,7 +615,7 @@
       if (photos[i]){
         photoCount++;
         fd.append('photo'+i, photos[i]);
-        fd.append('photoName'+i, i + ' - ' + form['owner'+i].value.trim() + ' - ' + form['type'+i].value.trim());
+        fd.append('photoName'+i, i + ' - ' + form['owner'+i].value.trim());
       }
     }
     fd.append('photoCount', photoCount);
