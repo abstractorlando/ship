@@ -174,7 +174,7 @@
 
       <div class="subhead">Where it ships</div>
 
-      <div class="shipnote">We ship to <strong>residential addresses in the contiguous U.S. only</strong> — no P.O. boxes, no APO/FPO military addresses, and not to Alaska, Hawaii, Puerto Rico, or internationally. Fragile artwork too easily gets lost otherwise.</div>
+      <div class="shipnote">We ship to <strong>home addresses in the contiguous U.S. only</strong>: no businesses or offices, no P.O. boxes or UPS Stores, no APO/FPO military addresses, and not to Alaska, Hawaii, Puerto Rico, or internationally. Fragile artwork too easily gets lost otherwise.</div>
 
       <div class="field"><label>Name on the package <span class="req">*</span></label>
         <div class="same-row"><input type="checkbox" id="sameAsMe"><label for="sameAsMe">Same as me</label></div>
@@ -301,9 +301,27 @@
   const isPoBox = s => RE_POBOX.test(s || '');
   const isMilitary = (city, state) => ['AA','AE','AP'].includes((state||'').trim().toUpperCase())
                                        || /\b(?:APO|FPO|DPO)\b/.test((city||'').trim().toUpperCase());
-  const MSG_POBOX = `We're unable to ship to <strong>P.O. boxes</strong> — fragile artwork too easily gets lost in box systems. Please enter a <strong>residential street address</strong>, or text us at <a href="tel:+16893488239">(689)-348-8239</a> about pickup.`;
+  const MSG_POBOX = `We're unable to ship to <strong>P.O. boxes or mailbox stores</strong> (like The UPS Store) — fragile artwork too easily gets lost in box systems. Please enter a <strong>residential street address</strong>, or text us at <a href="tel:+16893488239">(689)-348-8239</a> about pickup.`;
   const MSG_MILITARY = `We're unable to ship to <strong>APO/FPO/DPO military addresses</strong> — fragile artwork too easily gets lost in transit there. Please enter a <strong>residential street address</strong>, or text us at <a href="tel:+16893488239">(689)-348-8239</a> about pickup.`;
+  // Mail stores and private mailboxes count as P.O. boxes (UPS Store, PMB, Mail Boxes Etc…)
+  const RE_MAILSTORE = /\b(?:pmb|private\s+mail\s*box|(?:the\s+)?ups\s+store|mail\s*boxes\s*etc|postal\s+annex|postnet|pak\s*mail|fedex\s+office)\b/i;
+  const isMailStore = s => RE_MAILSTORE.test(s || '');
+  const MSG_BUSINESS = `That looks like a <strong>business address</strong> (an office, store or shipping center). We only ship to <strong>home addresses</strong>, because artwork sent to businesses too often gets refused or lost. Please enter a home address, or text us at <a href="tel:+16893488239">(689)-348-8239</a>.<br><button type="button" class="link-btn" id="homeOverride" style="margin-top:8px">This is my home address</button>`;
+  let homeConfirmed = false, bizFlag = '';
   function hideShipErr(){ const el=document.getElementById('shipErr'); el.hidden=true; el.innerHTML=''; }
+  /** Google's address check (USPS data): business, P.O. box or mail store? Skipped quietly if it isn't available. */
+  async function checkAddress(){
+    try{
+      const ctl = new AbortController(); const t = setTimeout(()=>ctl.abort(), 6000);
+      const r = await fetch('https://addressvalidation.googleapis.com/v1:validateAddress?key=' + MAPS_KEY, {method:'POST', signal:ctl.signal,
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({address:{regionCode:'US', addressLines:[form.street.value.trim(), form.street2.value.trim(), `${form.city.value.trim()}, ${form.state.value.trim()} ${form.zip.value.trim()}`].filter(Boolean)}, enableUspsCass:true})});
+      clearTimeout(t);
+      if(!r.ok) return {};
+      const j = await r.json(), res = j.result || {}, md = res.metadata || {}, usps = res.uspsData || {};
+      return { business: md.business === true, poBox: md.poBox === true, mailStore: usps.dpvCmra === 'Y' };
+    }catch(e){ return {}; }
+  }
 
   /* ---------- Pieces (dynamic) ---------- */
   const pieceCountEl = document.getElementById('pieceCount');
@@ -420,7 +438,8 @@
   async function choose(sugg){
     try{
       const place = sugg.placePrediction.toPlace();
-      await place.fetchFields({ fields:['addressComponents','formattedAddress'] });
+      await place.fetchFields({ fields:['addressComponents','formattedAddress','types','displayName'] });
+      const ptypes = place.types || [];
       const comps = place.addressComponents || [];
       const num   = pick(comps,'street_number');
       const route = pick(comps,'route');
@@ -429,6 +448,14 @@
       const state = pick(comps,'administrative_area_level_1', true);
       const zip   = pick(comps,'postal_code');
 
+      const isBizPick = ptypes.some(t => t==='establishment' || t==='point_of_interest') && !ptypes.some(t => ['street_address','premise','subpremise'].includes(t));
+      if(isMailStore(place.displayName) || isBizPick){
+        showShipErr(isMailStore(place.displayName) ? MSG_POBOX : MSG_BUSINESS.replace(/<br><button[^]*<\/button>/, ''));
+        setField('street','');setField('city','');setField('state','');setField('zip','');
+        acConfirm.hidden = true; acInput.value=''; acInput.placeholder='Start typing your address…';
+        token = new SessionToken();
+        return;
+      }
       if(isPoBox(street) || isPoBox(city)){
         showShipErr(MSG_POBOX);
         setField('street','');setField('city','');setField('state','');setField('zip','');
@@ -539,6 +566,7 @@
       form.street.closest('.field')?.classList.add('addr-bad');
     }
   });
+  ['street','street2','city','zip'].forEach(n => form[n].addEventListener('input', ()=>{ homeConfirmed = false; bizFlag = ''; }));
   form.street.addEventListener('input', ()=>{
     if(!isPoBox(form.street.value)){
       form.street.closest('.field')?.classList.remove('addr-bad');
@@ -585,13 +613,30 @@
       return;
     }
 
-    const stStreet = form.street.value, stCity = form.city.value;
-    if(isPoBox(stStreet) || isPoBox(stCity) || isMilitary(stCity, stVal)){
+    const stStreet = form.street.value, stCity = form.city.value, st2 = form.street2.value;
+    const boxy = [stStreet, stCity, st2].some(v => isPoBox(v) || isMailStore(v));
+    if(boxy || isMilitary(stCity, stVal)){
       manualBlock.hidden = false;
-      showShipErr((isPoBox(stStreet) || isPoBox(stCity)) ? MSG_POBOX : MSG_MILITARY);
+      showShipErr(boxy ? MSG_POBOX : MSG_MILITARY);
       form.street.closest('.field')?.classList.add('addr-bad');
       document.getElementById('shipErr').scrollIntoView({behavior:'smooth',block:'center'});
       return;
+    }
+
+    // Google's USPS check: is this a business, P.O. box or mail store?
+    if(!homeConfirmed){
+      btn.disabled = true; const was = btn.textContent; btn.textContent = 'Checking address…';
+      const chk = await checkAddress();
+      btn.disabled = false; btn.textContent = was;
+      if(chk.poBox || chk.mailStore){
+        manualBlock.hidden = false; showShipErr(MSG_POBOX);
+        document.getElementById('shipErr').scrollIntoView({behavior:'smooth',block:'center'}); return;
+      }
+      if(chk.business){
+        manualBlock.hidden = false; showShipErr(MSG_BUSINESS);
+        document.getElementById('homeOverride').onclick = () => { homeConfirmed = true; bizFlag = 'Guest says this is a home address, but Google lists it as a business. Please double check.'; hideShipErr(); form.requestSubmit ? form.requestSubmit() : btn.click(); };
+        document.getElementById('shipErr').scrollIntoView({behavior:'smooth',block:'center'}); return;
+      }
     }
 
     const terms = document.getElementById('termsCheck');
@@ -618,7 +663,7 @@
     fd.append('city',form.city.value.trim());
     fd.append('state',form.state.value.trim().toUpperCase());
     fd.append('zip',form.zip.value.trim());
-    fd.append('notes',form.notes.value.trim());
+    fd.append('notes',[form.notes.value.trim(), bizFlag && '⚠️ ' + bizFlag].filter(Boolean).join('  |  '));
     fd.append('termsAgreed','Yes');
 
     let photoCount = 0;
