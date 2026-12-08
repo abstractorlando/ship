@@ -574,6 +574,23 @@
     }
   });
 
+  /* ---------- Clear a field's red the moment it's corrected ---------- */
+  /* Red marks are only added when the guest taps Send with something missing.
+     Without this, those marks would linger even after the field is filled in
+     correctly (e.g. a valid email still showing red). This removes the red
+     from any field as soon as it holds a valid value — including the piece
+     fields that are added dynamically — via one delegated listener. */
+  function clearIfValid(el){
+    if(!el || !el.closest) return;
+    const field = el.closest('.field');
+    if(!field || !field.classList.contains('invalid')) return;
+    const empty = !((el.value||'').trim());
+    const badEmail = el.type==='email' && el.value && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(el.value);
+    if(!empty && !badEmail) field.classList.remove('invalid');
+  }
+  form.addEventListener('input',  e => clearIfValid(e.target));
+  form.addEventListener('change', e => clearIfValid(e.target));
+
   /* ---------- Submit ---------- */
   const btn = document.getElementById('submitBtn');
   function markInvalid(input,bad){ input.closest('.field')?.classList.toggle('invalid', bad); }
